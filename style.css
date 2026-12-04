@@ -85,6 +85,20 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .chrome-star { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); z-index: 3; transform: rotate(var(--r)); filter: drop-shadow(0 10px 14px rgba(20,33,91,.35)); animation: spin 9s ease-in-out infinite; touch-action: none; }
 .chrome-star.drag { cursor: grab; }
 .chrome-star.dragging { cursor: grabbing; animation-play-state: paused; filter: drop-shadow(0 22px 22px rgba(20,33,91,.4)); }
+.stamp__title .bounce { display: inline-block; }
+.stamp__title .bounce span { display: inline-block; transform-origin: 50% 100%; animation: letterbounce 2.8s cubic-bezier(.3,.7,.4,1) infinite; animation-delay: calc(var(--i) * .11s); }
+.stamp__title .bounce span:hover { animation: letterpop .7s cubic-bezier(.3,.7,.4,1); }
+@keyframes letterbounce {
+  0%, 52%, 100% { transform: translateY(0) scale(1, 1); }
+  14% { transform: translateY(-16%) scale(.97, 1.04); }
+  26% { transform: translateY(0) scale(1.05, .93); }
+  34% { transform: translateY(-5%) scale(1, 1); }
+  42% { transform: translateY(0) scale(1.02, .98); }
+}
+@keyframes letterpop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-28%) rotate(-6deg); } 65% { transform: translateY(0) scale(1.08, .9); } }
+.chrome-star.is-flying { position: fixed; left: 0 !important; top: 0 !important; z-index: 60; transition: none; }
+.chrome-star.is-joined { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .stamp__title .bounce span { animation: none; } }
 @keyframes spin { 50% { transform: rotate(calc(var(--r) + 25deg)) scale(1.08); } }
 .badge svg { width: 22px; height: 22px; }
 
