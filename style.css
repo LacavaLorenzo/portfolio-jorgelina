@@ -776,14 +776,14 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
 .results--v2 .rbars__lbl { grid-template-columns: repeat(var(--n, 3), 1fr); }
 .results--v2.is-li .rbar.is-active span { background: linear-gradient(180deg, #4a9be8, #0a66c2); }
 .rside { display: grid; gap: 1rem; justify-items: center; align-content: start; }
-.rdonut__ring { --da: 0; --db: 0; --dc: 0; width: 210px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#c13fd8 0 calc(var(--da) * 1%), var(--azul) 0 calc(var(--db) * 1%), #86a2f7 0 calc(var(--dc) * 1%), #c9d6ff 0); transition: --da .9s, --db .9s, --dc .9s; box-shadow: 0 14px 30px rgba(20,33,91,.15); }
-@property --da { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --db { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --dc { syntax: "<number>"; inherits: false; initial-value: 0; }
+.rdonut__ring { --a: 0; --b: 0; --c: 0; width: 210px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#c13fd8 0 calc(var(--a) * 1%), var(--azul) 0 calc(var(--b) * 1%), #86a2f7 0 calc(var(--c) * 1%), #c9d6ff 0); transition: --a .9s, --b .9s, --c .9s; box-shadow: 0 14px 30px rgba(20,33,91,.15); }
+@property --a { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --b { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --c { syntax: "<number>"; inherits: false; initial-value: 0; }
 .rdonut__ring > span { width: 64%; aspect-ratio: 1; border-radius: 50%; background: var(--papel); display: grid; place-content: center; text-align: center; }
 .rdonut__ring b { font-family: "Instrument Serif"; font-weight: 400; font-size: 2.6rem; line-height: 1; color: var(--azul-oscuro); }
 .rdonut__ring small { font-size: .74rem; color: #6a7299; }
-.results--v2.is-li .rdonut__ring { background: conic-gradient(#0a66c2 0 calc(var(--da) * 1%), #4a9be8 0 calc(var(--db) * 1%), #9cc6f2 0 calc(var(--dc) * 1%), #d6e7f9 0); }
+.results--v2.is-li .rdonut__ring { background: conic-gradient(#0a66c2 0 calc(var(--a) * 1%), #4a9be8 0 calc(var(--b) * 1%), #9cc6f2 0 calc(var(--c) * 1%), #d6e7f9 0); }
 .rlegend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1.2rem; font-size: .84rem; width: 100%; max-width: 300px; }
 .rlegend li { display: flex; align-items: center; gap: .45rem; }
 .rlegend i { width: 11px; height: 11px; border-radius: 50%; background: var(--k); flex: none; }
@@ -792,22 +792,6 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
 .rsrc { text-align: right; font-size: .75rem; color: #6a7299; margin-top: -.6rem; }
 .feedrow--more { display: flex; flex-wrap: wrap; justify-content: center; }
 .feedrow--more > .feedcard { width: calc(25% - 1.2rem); }
-
-/* ---------- Pettunias · logo que cambia de color + duo etiqueta/envase ---------- */
-.brandgif { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; }
-.brandgif__tile { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 26px; background: var(--c); transition: background-color 1.2s ease; box-shadow: var(--sombra); overflow: hidden; }
-.brandgif__tile img { width: min(46%, 300px); height: auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,.08)); }
-.brandgif__pal { list-style: none; display: grid; grid-template-rows: repeat(5, 1fr); gap: .45rem; padding: 0 8px 0 0; margin: 0; }
-.brandgif__pal li { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem; padding: .55rem .9rem; border-radius: 16px; background: var(--k); color: #fff; transition: flex-grow .6s, transform .6s, box-shadow .6s; transform-origin: left center; }
-.brandgif__pal li b { font-family: "Instrument Serif"; font-weight: 400; font-size: 1.25rem; line-height: 1; }
-.brandgif__pal li span { font-size: .72rem; letter-spacing: .04em; opacity: .9; }
-.brandgif__pal li.is-on { transform: scale(1.03); box-shadow: 0 10px 24px rgba(0,0,0,.16); }
-.pkgshow__grid { grid-template-columns: 1fr; }
-.pkg__duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.pkg__flat { position: relative; border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--c) 55%, #fff); transition: background-color 1.4s ease; }
-.pkg__flat img { position: absolute; left: 50%; top: 50%; width: 62%; height: auto; transform: translate(-50%, -50%) rotate(-2deg); box-shadow: 0 18px 36px rgba(0,0,0,.18); border-radius: 3px; opacity: 0; transition: opacity 1.4s ease; }
-.pkg__flat img.is-on { opacity: 1; }
-.pkg--spray .pkg__flat img { width: 70%; }
 
 /* ---------- Servicios ---------- */
 .services__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
@@ -876,13 +860,6 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
   .rdonut__ring small { font-size: .62rem; }
   .feedrow--more > .feedcard { width: calc(50% - .5rem); }
   .pkgshow__grid { grid-template-columns: 1fr; gap: 1.2rem; }
-  .brandgif { grid-template-columns: 1fr; }
-  .brandgif__tile { aspect-ratio: 4 / 3; }
-  .brandgif__pal { grid-template-rows: none; grid-template-columns: repeat(5, 1fr); }
-  .brandgif__pal li { flex-direction: column; align-items: flex-start; justify-content: flex-end; height: 74px; padding: .4rem; }
-  .brandgif__pal li b { font-size: .72rem; }
-  .brandgif__pal li span { display: none; }
-  .pkg__duo { gap: .5rem; }
   .pkg { padding: .8rem .8rem 1rem; border-radius: 22px; }
   .pkg--spray .pkg__photo { aspect-ratio: 1 / 1.02 !important; }
   .pkg--spray .pkg__photo img { object-position: 50% 62%; }
