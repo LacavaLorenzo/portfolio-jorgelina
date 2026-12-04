@@ -53,21 +53,61 @@
     });
   }
 
-  /* ---------- Estrellas arrastrables ---------- */
-  $$(".chrome-star.drag").forEach(s => {
-    let sx, sy, ox = 0, oy = 0;
-    s.addEventListener("pointerdown", e => {
-      s.setPointerCapture(e.pointerId); s.classList.add("dragging");
-      sx = e.clientX - ox; sy = e.clientY - oy;
+  /* ---------- Estrellas: se arrastran y, al bajar, se juntan y caen juntas ---------- */
+  const hero = document.querySelector(".hero");
+  const stars = $$(".chrome-star.drag").map(s => ({ s, ox: 0, oy: 0, base: null, drag: false }));
+  const measureStars = () => {
+    const y = scrollY;
+    stars.forEach(o => {
+      const was = o.s.classList.contains("is-flying"), tr = o.s.style.translate;
+      o.s.classList.remove("is-flying"); o.s.style.translate = "";
+      const r = o.s.getBoundingClientRect();
+      o.base = { x: r.left + r.width / 2, y: r.top + r.height / 2 + y, w: r.width, h: r.height };
+      if (was) o.s.classList.add("is-flying"); o.s.style.translate = tr;
     });
-    s.addEventListener("pointermove", e => {
-      if (!s.classList.contains("dragging")) return;
-      ox = e.clientX - sx; oy = e.clientY - sy;
-      s.style.translate = `${ox}px ${oy}px`;
+  };
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const cluster = [[-0.9, -0.15], [0.75, -0.55], [0.35, 0.6]];
+  const renderStars = () => {
+    if (!hero) return;
+    const H = hero.offsetHeight, t = reduce ? 0 : Math.min(1, Math.max(0, scrollY / (H * .85)));
+    stars.forEach((o, i) => {
+      if (!o.base) return;
+      const nx = o.base.x + o.ox, ny = o.base.y - scrollY + o.oy;   // dónde estaría si no volara
+      if (t <= 0 || o.drag) {
+        o.s.classList.remove("is-flying", "is-joined"); o.s.style.opacity = "";
+        o.s.style.translate = o.ox || o.oy ? o.ox + "px " + o.oy + "px" : ""; return;
+      }
+      const k = Math.min(innerWidth, 900) * .055;
+      const tx = innerWidth / 2 + cluster[i % 3][0] * k, ty = innerHeight * .42 + cluster[i % 3][1] * k;
+      let x, y, op = 1;
+      const a = Math.min(1, t / .55), b = Math.max(0, (t - .55) / .45);
+      x = nx + (tx - nx) * ease(a); y = ny + (ty - ny) * ease(a);
+      if (b > 0) { const e = ease(b); y += e * innerHeight * .75; op = 1 - Math.max(0, (b - .55) / .45); }
+      o.s.classList.add("is-flying"); o.s.classList.toggle("is-joined", a >= 1);
+      o.s.style.translate = (x - o.base.w / 2) + "px " + (y - o.base.h / 2) + "px";
+      o.s.style.opacity = op;
     });
-    const up = () => s.classList.remove("dragging");
-    s.addEventListener("pointerup", up); s.addEventListener("pointercancel", up);
+  };
+  stars.forEach(o => {
+    let sx, sy;
+    o.s.addEventListener("pointerdown", e => {
+      if (o.s.classList.contains("is-flying")) return;
+      o.s.setPointerCapture(e.pointerId); o.s.classList.add("dragging"); o.drag = true;
+      sx = e.clientX - o.ox; sy = e.clientY - o.oy;
+    });
+    o.s.addEventListener("pointermove", e => {
+      if (!o.drag) return;
+      o.ox = e.clientX - sx; o.oy = e.clientY - sy;
+      o.s.style.translate = o.ox + "px " + o.oy + "px";
+    });
+    const up = () => { o.drag = false; o.s.classList.remove("dragging"); };
+    o.s.addEventListener("pointerup", up); o.s.addEventListener("pointercancel", up);
   });
+  measureStars(); renderStars();
+  addEventListener("scroll", () => requestAnimationFrame(renderStars), { passive: true });
+  addEventListener("resize", () => { measureStars(); renderStars(); });
+  addEventListener("load", () => { measureStars(); renderStars(); });
 
   /* ---------- Estampilla que sigue al mouse ---------- */
   const stamp = document.querySelector(".stamp-wrap");
