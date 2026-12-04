@@ -249,8 +249,11 @@
     requestAnimationFrame(tick);
     m.addEventListener("mouseenter", () => hover = true);
     m.addEventListener("mouseleave", () => hover = false);
+    m.addEventListener("dragstart", e => e.preventDefault());
+    $$("a, img", m).forEach(el => el.setAttribute("draggable", "false"));
     m.addEventListener("pointerdown", e => {
       if (e.button !== 0) return;
+      if (e.pointerType === "mouse") e.preventDefault();
       drag = { sx: e.clientX, ox: x }; moved = 0;
     });
     addEventListener("pointermove", e => {
@@ -317,57 +320,70 @@
     $$(".eco-go", j).forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
   });
 
-  /* ---------- 500 RPM · Resultados ---------- */
-  $$(".results").forEach(r => {
-    const M = JSON.parse(r.dataset.months);
+  /* ---------- 500 RPM · Resultados (datos del reporte) ---------- */
+  $$(".results--v2").forEach(r => {
+    const D = JSON.parse(r.dataset.r);
     const fmt = n => n.toLocaleString("es-AR");
-    const keys = ["views", "reach", "inter", "visits"];
-    const max = Math.max(...M.map(m => m.views));
-    const bars = $$(".rbar", r), btns = $$(".rmonths button", r);
-    const tiles = keys.map(k => r.querySelector('[data-k="' + k + '"]'));
-    const shot = r.querySelector(".rphone__shot"), empty = r.querySelector(".rphone__empty");
-    const sw = $$(".rphone__switch button", r), cap = r.querySelector(".rphone__cap"), top = r.querySelector(".rtop span");
-    let cur = 2, view = "ring", shown = false;
+    const L = {
+      ig: { views: "Visualizaciones", reach: "Cuentas alcanzadas", inter: "Interacciones", bars: "Visualizaciones por mes", parts: [["likes", "Me gusta"], ["com", "Comentarios"], ["shares", "Compartidos"], ["saves", "Guardados"]], center: "interacciones" },
+      li: { views: "Impresiones", reach: "Miembros alcanzados", inter: "Reacciones", bars: "Impresiones por mes", parts: [["likes", "Reacciones"], ["com", "Comentarios"], ["shares", "Compartidos"]], center: "interacciones" }
+    };
+    const colors = { ig: ["#c13fd8", "#3a5fe0", "#86a2f7", "#c9d6ff"], li: ["#0a66c2", "#4a9be8", "#9cc6f2", "#d6e7f9"] };
+    const months = r.querySelector(".rmonths"), bars = r.querySelector(".rbars"), lbl = r.querySelector(".rbars__lbl");
+    const ring = r.querySelector(".rdonut__ring"), ringN = ring.querySelector("b"), legend = r.querySelector(".rlegend"), top = r.querySelector(".rtop span");
+    const tiles = ["views", "reach", "inter", "fol"].map(k => r.querySelector('.rtile[data-k="' + k + '"]'));
+    let p = "ig", cur = 0, shown = false;
     const tween = (el, to) => {
-      const from = +(el.dataset.v || 0), t0 = performance.now();
-      el.dataset.v = to;
-      const step = t => { const p = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(from + (to - from) * e)); if (p < 1) requestAnimationFrame(step); };
+      const from = +(el.dataset.v || 0), t0 = performance.now(); el.dataset.v = to;
+      const step = t => { const q = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - q, 3); el.textContent = fmt(Math.round(from + (to - from) * e)); if (q < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     };
-    const paintShot = () => {
-      const m = M[cur], src = view === "ring" ? m.shot : m.topshot;
-      sw.forEach(b => b.classList.toggle("is-active", b.dataset.view === view));
-      sw.forEach(b => b.disabled = !m.shot);
-      if (!src) { shot.classList.add("is-off"); empty.classList.remove("is-off"); cap.textContent = "agosto: el punto de partida"; return; }
-      empty.classList.add("is-off");
-      shot.classList.add("is-off");
-      setTimeout(() => { shot.src = src; shot.onload = () => shot.classList.remove("is-off"); if (shot.complete) shot.classList.remove("is-off"); }, 200);
-      cap.textContent = view === "ring" ? "captura real de las estadísticas de " + m.m.toLowerCase() : "lo más visto de " + m.m.toLowerCase();
+    const build = () => {
+      const M = D[p];
+      r.classList.toggle("is-li", p === "li");
+      r.style.setProperty("--n", M.length);
+      bars.style.setProperty("--n", M.length); lbl.style.setProperty("--n", M.length);
+      months.innerHTML = M.map(m => "<button>" + m.s + "</button>").join("");
+      const max = Math.max(...M.map(m => m.views));
+      bars.innerHTML = M.map(m => '<button class="rbar" aria-label="' + m.m + '"><em>' + fmt(m.views) + "</em><span></span></button>").join("");
+      lbl.innerHTML = M.map(m => "<span>" + m.m + "</span>").join("");
+      r.querySelector(".rbars__t").textContent = L[p].bars;
+      ["views", "reach", "inter"].forEach((k, i) => tiles[i].querySelector("small").textContent = L[p][k]);
+      $$("button", months).forEach((b, i) => b.addEventListener("click", () => set(i)));
+      $$(".rbar", bars).forEach((b, i) => b.addEventListener("click", () => set(i)));
+      requestAnimationFrame(() => $$(".rbar span", bars).forEach((s, i) => s.style.setProperty("--h", Math.round(M[i].views / max * 100) + "%")));
+      if (cur >= M.length) cur = M.length - 1;
+      set(cur);
     };
     const set = i => {
-      cur = i; const m = M[i], prev = M[i - 1];
-      btns.forEach((b, j) => b.classList.toggle("is-active", j === i));
-      bars.forEach((b, j) => b.classList.toggle("is-active", j === i));
-      keys.forEach((k, j) => {
+      const M = D[p]; cur = i; const m = M[i], prev = M[i - 1];
+      $$("button", months).forEach((b, j) => b.classList.toggle("is-active", j === i));
+      $$(".rbar", bars).forEach((b, j) => b.classList.toggle("is-active", j === i));
+      ["views", "reach", "inter", "fol"].forEach((k, j) => {
         tween(tiles[j].querySelector("b"), m[k]);
         const d = prev ? Math.round((m[k] - prev[k]) / prev[k] * 100) : 0;
         tiles[j].querySelector("i").textContent = d > 0 ? "▲ " + d + "% vs. " + prev.m.toLowerCase() : "";
       });
-      top.innerHTML = m.top;
-      paintShot();
+      const parts = L[p].parts.map(([k, n]) => [n, m[k] || 0]);
+      const tot = parts.reduce((s, x) => s + x[1], 0) || 1;
+      let acc = 0; const stops = parts.map(x => (acc += x[1] / tot * 100));
+      ["--a", "--b", "--c"].forEach((v, j) => ring.style.setProperty(v, stops[j] !== undefined ? stops[j] : 100));
+      tween(ringN, parts.reduce((s, x) => s + x[1], 0));
+      legend.innerHTML = parts.map((x, j) => '<li><i style="--k:' + colors[p][j] + '"></i>' + x[0] + "<b>" + fmt(x[1]) + "</b></li>").join("");
+      top.innerHTML = "<b>" + m.top + "</b> · la publicación más destacada de " + m.m.toLowerCase();
     };
-    btns.forEach((b, i) => b.addEventListener("click", () => set(i)));
-    bars.forEach((b, i) => b.addEventListener("click", () => set(i)));
-    sw.forEach(b => b.addEventListener("click", () => { view = b.dataset.view; paintShot(); }));
+    $$(".rplat button", r).forEach(b => b.addEventListener("click", () => {
+      $$(".rplat button", r).forEach(x => x.classList.toggle("is-active", x === b));
+      p = b.dataset.p; build();
+    }));
     new IntersectionObserver((es, o) => es.forEach(e => {
       if (!e.isIntersecting || shown) return; shown = true; o.disconnect();
-      bars.forEach((b, i) => b.querySelector("span").style.setProperty("--h", Math.round(M[i].views / max * 100) + "%"));
       $$("[data-to]", r).forEach(el => {
         const to = +el.dataset.to, pre = el.dataset.pre || "", suf = el.dataset.suf || "", dec = +(el.dataset.dec || 0), t0 = performance.now();
-        const step = t => { const p = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - p, 3); el.textContent = pre + (to * e).toLocaleString("es-AR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; if (p < 1) requestAnimationFrame(step); };
+        const step = t => { const q = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - q, 3); el.textContent = pre + (to * e).toLocaleString("es-AR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; if (q < 1) requestAnimationFrame(step); };
         requestAnimationFrame(step);
       });
-      set(cur);
+      cur = 1; build();
     }), { threshold: .2 }).observe(r);
   });
 
