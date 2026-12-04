@@ -512,6 +512,7 @@ body.no-scroll { overflow: hidden; }
 
 /* ---------- Copys arrastrables ---------- */
 .marquee-copys { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.marquee-copys a, .marquee-copys img { -webkit-user-drag: none; user-drag: none; }
 .marquee-copys.is-dragging { cursor: grabbing; }
 .marquee-copys .marquee-copys__track { animation: none !important; will-change: transform; }
 .marquee-copys.is-dragging .ccard { pointer-events: none; }
@@ -765,6 +766,33 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
 .pkg__chips button i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
 .pkg__chips button.is-on { background: var(--blanco); border-color: var(--azul-oscuro); font-weight: 600; }
 
+/* ---------- Resultados v2 (datos del reporte) ---------- */
+.rplat { display: flex; gap: .3rem; background: var(--blanco); padding: .3rem; border-radius: 999px; box-shadow: 0 2px 8px rgba(20,33,91,.08); }
+.rplat button { border: 0; background: none; font: inherit; font-size: .88rem; font-weight: 700; color: var(--azul-oscuro); padding: .45rem 1rem; border-radius: 999px; cursor: pointer; transition: background .25s, color .25s; }
+.rplat button.is-active { background: linear-gradient(90deg, #c13fd8, var(--azul)); color: #fff; }
+.results--v2 .rplat button[data-p="li"].is-active { background: #0a66c2; }
+.rbars__t { margin: 1.2rem 0 .5rem; font-size: .8rem; font-weight: 600; color: #6a7299; }
+.results--v2 .rbars { grid-template-columns: repeat(var(--n, 3), 1fr); }
+.results--v2 .rbars__lbl { grid-template-columns: repeat(var(--n, 3), 1fr); }
+.results--v2.is-li .rbar.is-active span { background: linear-gradient(180deg, #4a9be8, #0a66c2); }
+.rside { display: grid; gap: 1rem; justify-items: center; align-content: start; }
+.rdonut__ring { --a: 0; --b: 0; --c: 0; width: 210px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#c13fd8 0 calc(var(--a) * 1%), var(--azul) 0 calc(var(--b) * 1%), #86a2f7 0 calc(var(--c) * 1%), #c9d6ff 0); transition: --a .9s, --b .9s, --c .9s; box-shadow: 0 14px 30px rgba(20,33,91,.15); }
+@property --a { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --b { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --c { syntax: "<number>"; inherits: false; initial-value: 0; }
+.rdonut__ring > span { width: 64%; aspect-ratio: 1; border-radius: 50%; background: var(--papel); display: grid; place-content: center; text-align: center; }
+.rdonut__ring b { font-family: "Instrument Serif"; font-weight: 400; font-size: 2.6rem; line-height: 1; color: var(--azul-oscuro); }
+.rdonut__ring small { font-size: .74rem; color: #6a7299; }
+.results--v2.is-li .rdonut__ring { background: conic-gradient(#0a66c2 0 calc(var(--a) * 1%), #4a9be8 0 calc(var(--b) * 1%), #9cc6f2 0 calc(var(--c) * 1%), #d6e7f9 0); }
+.rlegend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1.2rem; font-size: .84rem; width: 100%; max-width: 300px; }
+.rlegend li { display: flex; align-items: center; gap: .45rem; }
+.rlegend i { width: 11px; height: 11px; border-radius: 50%; background: var(--k); flex: none; }
+.rlegend b { margin-left: auto; color: var(--azul-oscuro); }
+.results--v2 .rtop { width: 100%; margin: 0; }
+.rsrc { text-align: right; font-size: .75rem; color: #6a7299; margin-top: -.6rem; }
+.feedrow--more { display: flex; flex-wrap: wrap; justify-content: center; }
+.feedrow--more > .feedcard { width: calc(25% - 1.2rem); }
+
 /* ---------- Servicios ---------- */
 .services__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
 .service { background: var(--blanco); border-radius: var(--radio); padding: 1.5rem 1.1rem; text-align: center; box-shadow: var(--sombra); transition: transform .3s ease-out, background .3s; }
@@ -827,6 +855,10 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
   .brand { padding: 5rem 1.2rem 4rem; }
   .subtab { padding: .5rem .8rem; font-size: .88rem; }
   .ccard { flex-basis: 250px; }
+  .rdonut__ring { width: 180px; }
+  .rplat button { padding: .4rem .75rem; font-size: .82rem; }
+  .rdonut__ring small { font-size: .62rem; }
+  .feedrow--more > .feedcard { width: calc(50% - .5rem); }
   .pkgshow__grid { grid-template-columns: 1fr; gap: 1.2rem; }
   .pkg { padding: .8rem .8rem 1rem; border-radius: 22px; }
   .pkg--spray .pkg__photo { aspect-ratio: 1 / 1.02 !important; }
