@@ -367,7 +367,7 @@
       const parts = L[p].parts.map(([k, n]) => [n, m[k] || 0]);
       const tot = parts.reduce((s, x) => s + x[1], 0) || 1;
       let acc = 0; const stops = parts.map(x => (acc += x[1] / tot * 100));
-      ["--a", "--b", "--c"].forEach((v, j) => ring.style.setProperty(v, stops[j] !== undefined ? stops[j] : 100));
+      ["--da", "--db", "--dc"].forEach((v, j) => ring.style.setProperty(v, stops[j] !== undefined ? stops[j] : 100));
       tween(ringN, parts.reduce((s, x) => s + x[1], 0));
       legend.innerHTML = parts.map((x, j) => '<li><i style="--k:' + colors[p][j] + '"></i>' + x[0] + "<b>" + fmt(x[1]) + "</b></li>").join("");
       top.innerHTML = "<b>" + m.top + "</b> · la publicación más destacada de " + m.m.toLowerCase();
@@ -430,18 +430,29 @@
     window.addEventListener("resize", () => mark());
   });
 
+  /* ---------- Pettunias · logo que cambia de color ---------- */
+  $$(".brandgif").forEach(g => {
+    const pal = g.dataset.pal.split("|"), lis = $$(".brandgif__pal li", g);
+    let i = 0, vis = false;
+    new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(g);
+    const go = n => { i = (n + pal.length) % pal.length; g.style.setProperty("--c", pal[i]); lis.forEach((l, k) => l.classList.toggle("is-on", k === i)); };
+    lis.forEach((l, k) => l.addEventListener("mouseenter", () => go(k)));
+    setInterval(() => { if (vis && !reduce) go(i + 1); }, 2200);
+  });
+
   /* ---------- Pettunias · etiquetas aplicadas (cambian solas) ---------- */
   $$(".pkg").forEach(f => {
     const items = f.dataset.items.split("|").map(s => s.split(";"));
-    const imgs = $$(".pkg__photo img", f), chips = $$(".pkg__chips button", f);
+    const imgs = $$(".pkg__photo img", f), flats = $$(".pkg__flat img", f), chips = $$(".pkg__chips button", f);
     const name = f.querySelector(".pkg__name b"), hex = f.querySelector(".pkg__hex em"), bar = f.querySelector(".pkg__bar i");
     const T = 4200; let i = 0, timer = null, visible = false, hover = false;
-    imgs.forEach(im => im.loading = "eager");
+    imgs.concat(flats).forEach(im => im.loading = "eager");
     const show = n => {
       if (n === i) return;
       i = (n + items.length) % items.length;
       const [nm, col, x] = items[i];
       imgs.forEach((im, k) => im.classList.toggle("is-on", k === i));
+      flats.forEach((im, k) => im.classList.toggle("is-on", k === i));
       chips.forEach((c, k) => c.classList.toggle("is-on", k === i));
       f.style.setProperty("--c", x);
       name.classList.add("is-out"); hex.style.opacity = 0;
