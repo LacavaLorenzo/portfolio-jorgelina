@@ -639,6 +639,7 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
 .gx__count { position: absolute; z-index: 2; top: 20px; right: 12px; font-style: normal; font-size: .72rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.45); padding: .15rem .5rem; border-radius: 999px; }
 .gx__media.is-multi::after { content: "❐"; position: absolute; top: 10px; right: 12px; color: #fff; font-size: 1.1rem; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .gx__media::before { content: "🔍"; position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; font-size: 1.6rem; background: rgba(20,33,91,.35); opacity: 0; transition: opacity .3s; }
+.gx__play { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,.85); color: var(--azul, #14215b); font-style: normal; font-size: 1.1rem; padding-left: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.25); pointer-events: none; }
 .gx__media:hover::before { opacity: 1; }
 .gx__cap { width: 330px; display: flex; flex-direction: column; padding: 1rem 1.1rem .8rem; border-left: 1px solid #eef0f6; }
 .gx__text { flex: 1; overflow-y: auto; font-size: .86rem; line-height: 1.5; padding-right: .3rem; scrollbar-width: thin; }
