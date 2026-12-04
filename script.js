@@ -66,28 +66,51 @@
       if (was) o.s.classList.add("is-flying"); o.s.style.translate = tr;
     });
   };
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const ease = t => -(Math.cos(Math.PI * t) - 1) / 2;   // seno: arranca y frena suave
+  const clamp = v => Math.min(1, Math.max(0, v));
   const cluster = [[-0.9, -0.15], [0.75, -0.55], [0.35, 0.6]];
+  let tCur = 0, tGoal = 0, raf = 0;
   const renderStars = () => {
     if (!hero) return;
-    const H = hero.offsetHeight, t = reduce ? 0 : Math.min(1, Math.max(0, scrollY / (H * .85)));
+    const t = tCur;
     stars.forEach((o, i) => {
       if (!o.base) return;
       const nx = o.base.x + o.ox, ny = o.base.y - scrollY + o.oy;   // dónde estaría si no volara
-      if (t <= 0 || o.drag) {
+      if (t <= .002 || o.drag) {
         o.s.classList.remove("is-flying", "is-joined"); o.s.style.opacity = "";
         o.s.style.translate = o.ox || o.oy ? o.ox + "px " + o.oy + "px" : ""; return;
       }
       const k = Math.min(innerWidth, 900) * .055;
-      const tx = innerWidth / 2 + cluster[i % 3][0] * k, ty = innerHeight * .42 + cluster[i % 3][1] * k;
-      let x, y, op = 1;
-      const a = Math.min(1, t / .55), b = Math.max(0, (t - .55) / .45);
-      x = nx + (tx - nx) * ease(a); y = ny + (ty - ny) * ease(a);
-      if (b > 0) { const e = ease(b); y += e * innerHeight * .75; op = 1 - Math.max(0, (b - .55) / .45); }
-      o.s.classList.add("is-flying"); o.s.classList.toggle("is-joined", a >= 1);
+      const tx = innerWidth / 2 + cluster[i % 3][0] * k, ty = innerHeight * .38 + cluster[i % 3][1] * k;
+      // 1) se juntan con una curva suave (bezier con punto de control al costado)
+      const a = ease(clamp(t / .5));
+      const cx = (nx + tx) / 2 + (ty - ny) * .35, cy = (ny + ty) / 2 - (tx - nx) * .35;
+      let x = (1 - a) * (1 - a) * nx + 2 * (1 - a) * a * cx + a * a * tx;
+      let y = (1 - a) * (1 - a) * ny + 2 * (1 - a) * a * cy + a * a * ty;
+      // 2) bajan juntas dibujando una S, una detrás de la otra
+      const b = clamp((t - .5 - i * .035) / .45), eb = ease(b);
+      let op = 1;
+      if (b > 0) {
+        const amp = Math.min(innerWidth, 900) * .16;
+        x += Math.sin(eb * Math.PI * 2) * amp;
+        y += eb * innerHeight * .7;
+        op = 1 - clamp((b - .7) / .3);
+      }
+      o.s.classList.add("is-flying"); o.s.classList.toggle("is-joined", a >= .999);
       o.s.style.translate = (x - o.base.w / 2) + "px " + (y - o.base.h / 2) + "px";
       o.s.style.opacity = op;
     });
+  };
+  const tick = () => {
+    tCur += (tGoal - tCur) * .09;                     // inercia: sigue al scroll sin tirones
+    if (Math.abs(tGoal - tCur) < .0005) tCur = tGoal;
+    renderStars();
+    raf = tCur !== tGoal ? requestAnimationFrame(tick) : 0;
+  };
+  const onStarScroll = () => {
+    if (!hero) return;
+    tGoal = reduce ? 0 : clamp(scrollY / (hero.offsetHeight * 1.05));
+    if (!raf) raf = requestAnimationFrame(tick);
   };
   stars.forEach(o => {
     let sx, sy;
@@ -104,10 +127,10 @@
     const up = () => { o.drag = false; o.s.classList.remove("dragging"); };
     o.s.addEventListener("pointerup", up); o.s.addEventListener("pointercancel", up);
   });
-  measureStars(); renderStars();
-  addEventListener("scroll", () => requestAnimationFrame(renderStars), { passive: true });
-  addEventListener("resize", () => { measureStars(); renderStars(); });
-  addEventListener("load", () => { measureStars(); renderStars(); });
+  measureStars(); onStarScroll(); tCur = tGoal; renderStars();
+  addEventListener("scroll", onStarScroll, { passive: true });
+  addEventListener("resize", () => { measureStars(); onStarScroll(); });
+  addEventListener("load", () => { measureStars(); onStarScroll(); });
 
   /* ---------- Estampilla que sigue al mouse ---------- */
   const stamp = document.querySelector(".stamp-wrap");
