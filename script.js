@@ -367,7 +367,7 @@
       const parts = L[p].parts.map(([k, n]) => [n, m[k] || 0]);
       const tot = parts.reduce((s, x) => s + x[1], 0) || 1;
       let acc = 0; const stops = parts.map(x => (acc += x[1] / tot * 100));
-      ["--a", "--b", "--c"].forEach((v, j) => ring.style.setProperty(v, stops[j] !== undefined ? stops[j] : 100));
+      ["--da", "--db", "--dc"].forEach((v, j) => ring.style.setProperty(v, stops[j] !== undefined ? stops[j] : 100));
       tween(ringN, parts.reduce((s, x) => s + x[1], 0));
       legend.innerHTML = parts.map((x, j) => '<li><i style="--k:' + colors[p][j] + '"></i>' + x[0] + "<b>" + fmt(x[1]) + "</b></li>").join("");
       top.innerHTML = "<b>" + m.top + "</b> · la publicación más destacada de " + m.m.toLowerCase();

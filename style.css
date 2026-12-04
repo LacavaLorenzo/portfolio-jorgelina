@@ -776,14 +776,14 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
 .results--v2 .rbars__lbl { grid-template-columns: repeat(var(--n, 3), 1fr); }
 .results--v2.is-li .rbar.is-active span { background: linear-gradient(180deg, #4a9be8, #0a66c2); }
 .rside { display: grid; gap: 1rem; justify-items: center; align-content: start; }
-.rdonut__ring { --a: 0; --b: 0; --c: 0; width: 210px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#c13fd8 0 calc(var(--a) * 1%), var(--azul) 0 calc(var(--b) * 1%), #86a2f7 0 calc(var(--c) * 1%), #c9d6ff 0); transition: --a .9s, --b .9s, --c .9s; box-shadow: 0 14px 30px rgba(20,33,91,.15); }
-@property --a { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --b { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --c { syntax: "<number>"; inherits: false; initial-value: 0; }
+.rdonut__ring { --da: 0; --db: 0; --dc: 0; width: 210px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#c13fd8 0 calc(var(--da) * 1%), var(--azul) 0 calc(var(--db) * 1%), #86a2f7 0 calc(var(--dc) * 1%), #c9d6ff 0); transition: --da .9s, --db .9s, --dc .9s; box-shadow: 0 14px 30px rgba(20,33,91,.15); }
+@property --da { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --db { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --dc { syntax: "<number>"; inherits: false; initial-value: 0; }
 .rdonut__ring > span { width: 64%; aspect-ratio: 1; border-radius: 50%; background: var(--papel); display: grid; place-content: center; text-align: center; }
 .rdonut__ring b { font-family: "Instrument Serif"; font-weight: 400; font-size: 2.6rem; line-height: 1; color: var(--azul-oscuro); }
 .rdonut__ring small { font-size: .74rem; color: #6a7299; }
-.results--v2.is-li .rdonut__ring { background: conic-gradient(#0a66c2 0 calc(var(--a) * 1%), #4a9be8 0 calc(var(--b) * 1%), #9cc6f2 0 calc(var(--c) * 1%), #d6e7f9 0); }
+.results--v2.is-li .rdonut__ring { background: conic-gradient(#0a66c2 0 calc(var(--da) * 1%), #4a9be8 0 calc(var(--db) * 1%), #9cc6f2 0 calc(var(--dc) * 1%), #d6e7f9 0); }
 .rlegend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1.2rem; font-size: .84rem; width: 100%; max-width: 300px; }
 .rlegend li { display: flex; align-items: center; gap: .45rem; }
 .rlegend i { width: 11px; height: 11px; border-radius: 50%; background: var(--k); flex: none; }
