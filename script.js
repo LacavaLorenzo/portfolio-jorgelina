@@ -53,84 +53,21 @@
     });
   }
 
-  /* ---------- Estrellas: se arrastran y, al bajar, se juntan y caen juntas ---------- */
-  const hero = document.querySelector(".hero");
-  const stars = $$(".chrome-star.drag").map(s => ({ s, ox: 0, oy: 0, base: null, drag: false }));
-  const measureStars = () => {
-    const y = scrollY;
-    stars.forEach(o => {
-      const was = o.s.classList.contains("is-flying"), tr = o.s.style.translate;
-      o.s.classList.remove("is-flying"); o.s.style.translate = "";
-      const r = o.s.getBoundingClientRect();
-      o.base = { x: r.left + r.width / 2, y: r.top + r.height / 2 + y, w: r.width, h: r.height };
-      if (was) o.s.classList.add("is-flying"); o.s.style.translate = tr;
+  /* ---------- Estrellas: quietas, destellan y se pueden arrastrar ---------- */
+  $$(".chrome-star.drag").forEach(s => {
+    let ox = 0, oy = 0, sx, sy, drag = false;
+    s.addEventListener("pointerdown", e => {
+      s.setPointerCapture(e.pointerId); s.classList.add("dragging"); drag = true;
+      sx = e.clientX - ox; sy = e.clientY - oy;
     });
-  };
-  const ease = t => -(Math.cos(Math.PI * t) - 1) / 2;   // seno: arranca y frena suave
-  const clamp = v => Math.min(1, Math.max(0, v));
-  const cluster = [[-0.9, -0.15], [0.75, -0.55], [0.35, 0.6]];
-  let tCur = 0, tGoal = 0, raf = 0;
-  const renderStars = () => {
-    if (!hero) return;
-    const t = tCur;
-    stars.forEach((o, i) => {
-      if (!o.base) return;
-      const nx = o.base.x + o.ox, ny = o.base.y - scrollY + o.oy;   // dónde estaría si no volara
-      if (t <= .002 || o.drag) {
-        o.s.classList.remove("is-flying", "is-joined"); o.s.style.opacity = "";
-        o.s.style.translate = o.ox || o.oy ? o.ox + "px " + o.oy + "px" : ""; return;
-      }
-      const k = Math.min(innerWidth, 900) * .055;
-      const tx = innerWidth / 2 + cluster[i % 3][0] * k, ty = innerHeight * .38 + cluster[i % 3][1] * k;
-      // 1) se juntan con una curva suave (bezier con punto de control al costado)
-      const a = ease(clamp(t / .5));
-      const cx = (nx + tx) / 2 + (ty - ny) * .35, cy = (ny + ty) / 2 - (tx - nx) * .35;
-      let x = (1 - a) * (1 - a) * nx + 2 * (1 - a) * a * cx + a * a * tx;
-      let y = (1 - a) * (1 - a) * ny + 2 * (1 - a) * a * cy + a * a * ty;
-      // 2) bajan juntas dibujando una S, una detrás de la otra
-      const b = clamp((t - .5 - i * .035) / .45), eb = ease(b);
-      let op = 1;
-      if (b > 0) {
-        const amp = Math.min(innerWidth, 900) * .16;
-        x += Math.sin(eb * Math.PI * 2) * amp;
-        y += eb * innerHeight * .7;
-        op = 1 - clamp((b - .7) / .3);
-      }
-      o.s.classList.add("is-flying"); o.s.classList.toggle("is-joined", a >= .999);
-      o.s.style.translate = (x - o.base.w / 2) + "px " + (y - o.base.h / 2) + "px";
-      o.s.style.opacity = op;
+    s.addEventListener("pointermove", e => {
+      if (!drag) return;
+      ox = e.clientX - sx; oy = e.clientY - sy;
+      s.style.translate = ox + "px " + oy + "px";
     });
-  };
-  const tick = () => {
-    tCur += (tGoal - tCur) * .09;                     // inercia: sigue al scroll sin tirones
-    if (Math.abs(tGoal - tCur) < .0005) tCur = tGoal;
-    renderStars();
-    raf = tCur !== tGoal ? requestAnimationFrame(tick) : 0;
-  };
-  const onStarScroll = () => {
-    if (!hero) return;
-    tGoal = reduce ? 0 : clamp(scrollY / (hero.offsetHeight * 1.05));
-    if (!raf) raf = requestAnimationFrame(tick);
-  };
-  stars.forEach(o => {
-    let sx, sy;
-    o.s.addEventListener("pointerdown", e => {
-      if (o.s.classList.contains("is-flying")) return;
-      o.s.setPointerCapture(e.pointerId); o.s.classList.add("dragging"); o.drag = true;
-      sx = e.clientX - o.ox; sy = e.clientY - o.oy;
-    });
-    o.s.addEventListener("pointermove", e => {
-      if (!o.drag) return;
-      o.ox = e.clientX - sx; o.oy = e.clientY - sy;
-      o.s.style.translate = o.ox + "px " + o.oy + "px";
-    });
-    const up = () => { o.drag = false; o.s.classList.remove("dragging"); };
-    o.s.addEventListener("pointerup", up); o.s.addEventListener("pointercancel", up);
+    const up = () => { drag = false; s.classList.remove("dragging"); };
+    s.addEventListener("pointerup", up); s.addEventListener("pointercancel", up);
   });
-  measureStars(); onStarScroll(); tCur = tGoal; renderStars();
-  addEventListener("scroll", onStarScroll, { passive: true });
-  addEventListener("resize", () => { measureStars(); onStarScroll(); });
-  addEventListener("load", () => { measureStars(); onStarScroll(); });
 
   /* ---------- Estampilla que sigue al mouse ---------- */
   const stamp = document.querySelector(".stamp-wrap");
