@@ -443,7 +443,7 @@
     const KIND = { vela: ["Vela de soja", "200 g"], spray: ["Home spray", "180 ml"] };
     const T = 4200; let i = 0, timer = null, visible = false, hover = false, filter = null;
     labs.forEach(im => im.loading = "eager");
-    const swap = (el, txt) => { el.classList.add("is-out"); setTimeout(() => { el.textContent = txt; el.classList.remove("is-out"); }, 320); };
+    const swap = (el, txt) => { if (!el) return; el.classList.add("is-out"); setTimeout(() => { el.textContent = txt; el.classList.remove("is-out"); }, 320); };
     const show = n => {
       const pool = filter ? items.map((_, k) => k).filter(k => items[k][2] === filter) : items.map((_, k) => k);
       if (!pool.includes(n)) n = pool[0];
