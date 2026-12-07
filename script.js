@@ -438,6 +438,8 @@
     const name = sys.querySelector(".lsys__name"), hex = sys.querySelector(".lsys__hex em");
     const kindB = sys.querySelector(".lsys__kind b"), kindS = sys.querySelector(".lsys__kind span"), count = sys.querySelector(".lsys__count b");
     const liveN = sys.querySelector(".lsys__live-name"), liveK = sys.querySelector(".lsys__live-kind");
+    const ttl = sys.querySelector(".lsys__title b");
+    const TITLE = { vela: "Vela aromática de soja", spray: "Home spray" };
     const KIND = { vela: ["Vela de soja", "200 g"], spray: ["Home spray", "180 ml"] };
     const T = 4200; let i = 0, timer = null, visible = false, hover = false, filter = null;
     labs.forEach(im => im.loading = "eager");
@@ -453,14 +455,15 @@
       swap(name, nm); swap(liveN, nm); swap(liveK, KIND[k][0].toUpperCase());
       hex.textContent = x; kindB.textContent = KIND[k][0]; kindS.textContent = KIND[k][1];
       count.textContent = String(i + 1).padStart(2, "0");
+      if (ttl) swap(ttl, TITLE[k]);
       focus++; if (typeof redraw === "function") redraw();
     };
     // concepto anotado: líneas que salen de cada nota y señalan el recurso en la etiqueta
     const NOTES = {
-      vela: [["tl", "Isologo", "La P con la llama, igual en toda la línea", .5, .14], ["tr", "Color por fragancia", "Lo único que cambia de una etiqueta a otra", .9, .3],
+      vela: [["tl", "Isologo", "La P con la llama, igual en toda la línea", .5, .14], ["tr", "Color por fragancia", "{hex}", .9, .3],
              ["bl", "Marco fino", "Un filete interior que enmarca la pieza", .045, .7], ["br", "Cormorant Garamond", "El nombre del aroma, protagonista", .5, .61]],
       spray: [["tl", "Isologo", "Encabeza el frente de cada spray", .24, .22], ["tr", "Dorso", "Notas del aroma y modo de uso", .74, .44],
-              ["bl", "Cormorant Garamond", "El nombre del aroma en el frente", .24, .63], ["br", "Color por fragancia", "Lo único que cambia de una etiqueta a otra", .93, .86]]
+              ["bl", "Cormorant Garamond", "El nombre del aroma en el frente", .24, .63], ["br", "Color por fragancia", "{hex}", .93, .86]]
     };
     const svg = sys.querySelector(".lsys__lines"), notesBox = sys.querySelector(".lsys__notes");
     let focus = 0;
@@ -472,7 +475,7 @@
       let html = "";
       list.forEach(([pos, t, d, ax, ay], n) => {
         const el = noteEls.find(e => e.classList.contains("lsys__note--" + pos));
-        el.querySelector("b").textContent = t; el.querySelector("span").textContent = d;
+        el.querySelector("b").textContent = t; el.querySelector("span").textContent = d.replace("{hex}", items[i][2]); el.classList.toggle("is-hex", d === "{hex}");
         el.style.setProperty("--d", (n * .15) + "s"); el.classList.toggle("is-focus", n === focus % list.length);
         if (noLines) return;
         const er = el.getBoundingClientRect();
