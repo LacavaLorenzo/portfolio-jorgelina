@@ -5,8 +5,8 @@
   --azul-oscuro: #0B1A66;
   --azul: #1F46E3;
   --celeste: #6F8EF5;
-  --cielo-1: #1F46E3;
-  --cielo-2: #8FA8FF;
+  --cielo-1: #4d74e8;
+  --cielo-2: #a9c0ff;
   --papel: #fbfaf6;
   --blanco: #ffffff;
   --texto: #1b2560;
@@ -1145,25 +1145,8 @@ button.tag { font: inherit; text-decoration: underline; color: #1F46E3; cursor: 
   .lsys__thumbs--spray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ---------- Fondo galaxia: ondas + estrellas en el azul de referencia ---------- */
-body { background: #1029C4; }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(img/fondo-galaxia.svg) center / cover no-repeat; pointer-events: none; }
-.sky { background: transparent; }
-/* texto claro sobre el fondo galaxia; las tarjetas claras vuelven al texto oscuro */
-body { color: #E6ECFF; }
-h1, h2, h3, h4, .index__title, .index__list a { color: #fff; }
-.kicker, .index__list a span { color: #BCCAFF; }
-.index__list a { border-bottom-color: rgba(255,255,255,.22); }
-.index__list a:hover { color: #BCCAFF; }
-.cloud { opacity: .22; }
-:is(.nav, .stamp, .polaroid, .note, .badge, .paper, .story__opt, .slot-card, .tabs, .panel, .chips li, .flip__front, .gcard, .copy, .subtabs, .igprofile, .copypick__btn, .igpost, .desk, .feedcard, .ccard, .copymodal__box, .notion, .photo, .labels__sheets, .values li, .browser, .mailapp, .planner, .nboard, .ecoprog, .ecoscreen, .gx, .rboard, .rtile, .lblshow__intro, .lsys__sheet, .service, .letter, .mock, .lightbox__close, .lightbox__nav) { color: var(--texto); }
-:is(.nav, .stamp, .polaroid, .note, .paper, .slot-card, .panel, .flip__front, .gcard, .copy, .igprofile, .igpost, .desk, .feedcard, .ccard, .copymodal__box, .notion, .photo, .labels__sheets, .browser, .mailapp, .planner, .nboard, .ecoprog, .ecoscreen, .gx, .rboard, .rtile, .lblshow__intro, .lsys__sheet, .service, .letter, .mock) :is(h1, h2, h3, h4) { color: var(--azul-oscuro); }
-:is(.panel, .paper, .note, .service, .lsys__sheet, .browser, .planner, .nboard) .kicker { color: var(--azul); }
-.hero__sub, .hint, .soft__note, .envelope__hint, .claim, .signature, .lsys__intro h3, .petposts__h { color: #fff; }
-.handnote, .claim span { color: #BCCAFF; }
-.lsys__intro p { color: #DCE4FF; }
-.lsys__eyebrow { color: #BCCAFF; }
-.hero__sub { text-shadow: 0 2px 14px rgba(8,14,64,.45); }
 /* Portada: galaxia más oscura con estrellas que titilan */
+.hero__sub, .hint { color: #fff; }
+.hero__sub { text-shadow: 0 2px 14px rgba(8,14,64,.45); }
 .hero::before { content: ""; position: absolute; inset: 0 0 -1px; z-index: 0; background: url(img/fondo-portada.svg) center / cover no-repeat, #0A145A; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); pointer-events: none; }
 .hero .cloud { display: none; }
