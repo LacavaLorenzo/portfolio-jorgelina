@@ -667,7 +667,7 @@ button.tag { font: inherit; text-decoration: underline; color: #1F46E3; cursor: 
 
 /* ---------- 500 RPM · Resultados ---------- */
 .results { display: grid; gap: 1.6rem; padding-top: .6rem; }
-.rhl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.rhl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .rhl__item { background: var(--blanco); border-radius: 20px; padding: 1.2rem 1.2rem 1.1rem; box-shadow: var(--sombra); position: relative; overflow: hidden; }
 .rhl__item::after { content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(134,162,247,.35), transparent 70%); }
 .rhl__item b { display: block; font-family: "Instrument Serif"; font-weight: 400; font-size: clamp(2.6rem, 4.4vw, 3.4rem); line-height: 1; color: var(--azul-oscuro); }
@@ -1065,7 +1065,7 @@ button.tag { font: inherit; text-decoration: underline; color: #1F46E3; cursor: 
   .pkg__chips button span { display: none; }
   .pkg__chips button { padding: .3rem; }
   .pkg__chips button i { width: 20px; height: 20px; }
-  .rhl { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .rhl { grid-template-columns: 1fr; gap: .7rem; }
   .rhl__item { padding: 1rem; }
   .rhl__item span { font-size: .78rem; }
   .rboard { grid-template-columns: 1fr; padding: 1.1rem; }
