@@ -1150,3 +1150,6 @@ button.tag { font: inherit; text-decoration: underline; color: #1F46E3; cursor: 
 .hero__sub { text-shadow: 0 2px 14px rgba(8,14,64,.45); }
 .hero::before { content: ""; position: absolute; inset: 0 0 -1px; z-index: 0; background: url(img/fondo-portada.svg) center / cover no-repeat, #0A145A; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); pointer-events: none; }
 .hero .cloud { display: none; }
+/* Resto de las secciones: celeste con vetas de nube y brillitos */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(img/fondo-celeste.svg) center / cover no-repeat, var(--fondo); pointer-events: none; }
+.sky:not(.hero) { background: linear-gradient(180deg, rgba(77,116,232,0) 0%, rgba(77,116,232,.42) 22%, rgba(169,192,255,.3) 70%, rgba(228,234,255,0) 100%); }
