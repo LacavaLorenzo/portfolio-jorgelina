@@ -1164,3 +1164,6 @@ h1, h2, h3, h4, .index__title, .index__list a { color: #fff; }
 .lsys__intro p { color: #DCE4FF; }
 .lsys__eyebrow { color: #BCCAFF; }
 .hero__sub { text-shadow: 0 2px 14px rgba(8,14,64,.45); }
+/* Portada: galaxia más oscura con estrellas que titilan */
+.hero::before { content: ""; position: absolute; inset: 0 0 -1px; z-index: 0; background: url(img/fondo-portada.svg) center / cover no-repeat, #0A145A; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); pointer-events: none; }
+.hero .cloud { display: none; }
