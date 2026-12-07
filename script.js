@@ -430,6 +430,69 @@
     window.addEventListener("resize", () => mark());
   });
 
+  /* ---------- Pettunias · sistema de etiquetas ---------- */
+  $$(".lsys").forEach(sys => {
+    const items = sys.dataset.items.split("|").map(s => s.split(";"));
+    const labs = $$(".ls-label", sys), thumbs = $$(".ls-thumb", sys), sws = $$(".lsys__sw button", sys);
+    const stage = sys.querySelector(".lsys__stage"), tilt = sys.querySelector(".lsys__tilt"), bar = sys.querySelector(".lsys__bar i");
+    const name = sys.querySelector(".lsys__name"), hex = sys.querySelector(".lsys__hex em");
+    const kindB = sys.querySelector(".lsys__kind b"), kindS = sys.querySelector(".lsys__kind span"), count = sys.querySelector(".lsys__count b");
+    const liveN = sys.querySelector(".lsys__live-name"), liveK = sys.querySelector(".lsys__live-kind");
+    const KIND = { vela: ["Vela de soja", "200 g"], spray: ["Home spray", "180 ml"] };
+    const T = 4200; let i = 0, timer = null, visible = false, hover = false, filter = null;
+    labs.forEach(im => im.loading = "eager");
+    const swap = (el, txt) => { el.classList.add("is-out"); setTimeout(() => { el.textContent = txt; el.classList.remove("is-out"); }, 320); };
+    const show = n => {
+      const pool = filter ? items.map((_, k) => k).filter(k => items[k][2] === filter) : items.map((_, k) => k);
+      if (!pool.includes(n)) n = pool[0];
+      if (n === i) return;
+      i = n; const [k, nm, x] = items[i];
+      labs.forEach((im, j) => im.classList.toggle("is-on", j === i));
+      thumbs.forEach(t => t.classList.toggle("is-on", +t.dataset.i === i));
+      sys.style.setProperty("--k", x); sys.classList.toggle("is-spray", k === "spray");
+      swap(name, nm); swap(liveN, nm); swap(liveK, KIND[k][0].toUpperCase());
+      hex.textContent = x; kindB.textContent = KIND[k][0]; kindS.textContent = KIND[k][1];
+      count.textContent = String(i + 1).padStart(2, "0");
+    };
+    const step = d => {
+      const pool = filter ? items.map((_, k) => k).filter(k => items[k][2] === filter) : items.map((_, k) => k);
+      const p = pool.indexOf(i); show(pool[(p + d + pool.length) % pool.length]);
+    };
+    const run = () => {
+      clearTimeout(timer); bar.classList.remove("is-run"); void bar.offsetWidth;
+      if (!visible || hover || reduce) return;
+      bar.style.setProperty("--t", T + "ms"); bar.classList.add("is-run");
+      timer = setTimeout(() => { step(1); run(); }, T);
+    };
+    thumbs.forEach(t => t.addEventListener("click", () => { show(+t.dataset.i); run(); }));
+    sys.querySelector(".lsys__prev").addEventListener("click", () => { step(-1); run(); });
+    sys.querySelector(".lsys__next").addEventListener("click", () => { step(1); run(); });
+    sws.forEach(b => b.addEventListener("click", () => {
+      filter = filter === b.dataset.hex ? null : b.dataset.hex;
+      sws.forEach(s => s.classList.toggle("is-on", s.dataset.hex === filter));
+      sys.classList.toggle("is-filter", !!filter);
+      thumbs.forEach(t => t.classList.toggle("is-match", !!filter && items[+t.dataset.i][2] === filter));
+      if (filter) show(items.findIndex(it => it[2] === filter));
+      run();
+    }));
+    // inclinación 3D siguiendo el mouse
+    stage.addEventListener("pointermove", e => {
+      if (reduce || e.pointerType !== "mouse") return;
+      const r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      stage.classList.add("is-tilting");
+      tilt.style.setProperty("--ry", (px * 16).toFixed(2) + "deg"); tilt.style.setProperty("--rx", (-py * 12).toFixed(2) + "deg");
+      tilt.style.setProperty("--sx", (50 - px * 100).toFixed(1) + "%");
+    });
+    stage.addEventListener("pointerleave", () => { stage.classList.remove("is-tilting"); tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); tilt.style.setProperty("--sx", "100%"); });
+    // deslizar en el celu
+    let sx = null;
+    stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) { step(dx < 0 ? 1 : -1); run(); } sx = null; });
+    sys.addEventListener("mouseenter", () => { hover = true; run(); });
+    sys.addEventListener("mouseleave", () => { hover = false; run(); });
+    new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; run(); }), { threshold: .3 }).observe(stage);
+  });
+
   /* ---------- Pettunias · etiquetas aplicadas (cambian solas) ---------- */
   $$(".pkg").forEach(f => {
     const items = f.dataset.items.split("|").map(s => s.split(";"));
