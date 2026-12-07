@@ -761,6 +761,9 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
 
 /* ---------- Pettunias · etiquetas aplicadas ---------- */
 .pkgshow { display: grid; gap: 1.6rem; }
+.lamina { display: block; margin-top: 1.4rem; border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); transition: transform .5s, box-shadow .5s; }
+.lamina img { display: block; width: 100%; height: auto; }
+.lamina:hover { transform: translateY(-4px); }
 .pkgshow__intro { max-width: 640px; }
 .pkgshow__intro h3 { font-family: "Instrument Serif"; font-weight: 400; font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.05; }
 .pkgshow__intro p { margin-top: .6rem; }
