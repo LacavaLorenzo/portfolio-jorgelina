@@ -453,7 +453,42 @@
       swap(name, nm); swap(liveN, nm); swap(liveK, KIND[k][0].toUpperCase());
       hex.textContent = x; kindB.textContent = KIND[k][0]; kindS.textContent = KIND[k][1];
       count.textContent = String(i + 1).padStart(2, "0");
+      if (typeof redraw === "function") redraw();
     };
+    // concepto anotado: líneas que salen de cada nota y señalan el recurso en la etiqueta
+    const NOTES = {
+      vela: [["tl", "Isologo", "La P con la llama, igual en toda la línea", .5, .14], ["tr", "Color por fragancia", "Lo único que cambia de una etiqueta a otra", .9, .3],
+             ["bl", "Marco fino", "Un filete interior que enmarca la pieza", .045, .7], ["br", "Cormorant Garamond", "El nombre del aroma, protagonista", .5, .61]],
+      spray: [["tl", "Isologo", "Encabeza el frente de cada spray", .24, .22], ["tr", "Dorso", "Notas del aroma y modo de uso", .74, .44],
+              ["bl", "Cormorant Garamond", "El nombre del aroma en el frente", .24, .63], ["br", "Color por fragancia", "Lo único que cambia de una etiqueta a otra", .93, .86]]
+    };
+    const svg = sys.querySelector(".lsys__lines"), notesBox = sys.querySelector(".lsys__notes");
+    const noteEls = $$(".lsys__note", sys);
+    const drawNotes = () => {
+      if (!svg || getComputedStyle(svg).display === "none") return;
+      const kind = items[i][0], list = NOTES[kind], sr = stage.getBoundingClientRect(), tr = tilt.getBoundingClientRect();
+      svg.classList.remove("is-drawn"); notesBox.classList.remove("is-drawn");
+      let html = "";
+      list.forEach(([pos, t, d, ax, ay], n) => {
+        const el = noteEls.find(e => e.classList.contains("lsys__note--" + pos));
+        el.querySelector("b").textContent = t; el.querySelector("span").textContent = d;
+        el.style.setProperty("--d", (n * .15) + "s");
+        const er = el.getBoundingClientRect();
+        const left = pos[1] === "l", top = pos[0] === "t";
+        const sx = (left ? er.left : er.right) - sr.left, sy = (top ? er.bottom + 8 : er.top - 8) - sr.top;
+        const tx = tr.left - sr.left + ax * tr.width, ty = tr.top - sr.top + ay * tr.height;
+        const mx = sx + (left ? 1 : -1) * Math.min(40, Math.abs(tx - sx) * .4), my = sy;
+        const len = Math.hypot(mx - sx, my - sy) + Math.hypot(tx - mx, ty - my) + 2;
+        html += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} L${mx.toFixed(1)} ${my.toFixed(1)} L${tx.toFixed(1)} ${ty.toFixed(1)}" style="--len:${len.toFixed(0)};--d:${(n * .15 + .2).toFixed(2)}s"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4" style="--d:${(n * .15 + .2).toFixed(2)}s"/>`;
+      });
+      svg.innerHTML = html;
+      void svg.getBoundingClientRect();
+      requestAnimationFrame(() => { svg.classList.add("is-drawn"); notesBox.classList.add("is-drawn"); });
+    };
+    let drawT = null;
+    const redraw = (wait = 760) => { clearTimeout(drawT); svg.classList.remove("is-drawn"); notesBox.classList.remove("is-drawn"); drawT = setTimeout(drawNotes, wait); };
+    addEventListener("resize", () => redraw(200));
+    redraw(300);
     const step = d => {
       const pool = filter ? items.map((_, k) => k).filter(k => items[k][2] === filter) : items.map((_, k) => k);
       const p = pool.indexOf(i); show(pool[(p + d + pool.length) % pool.length]);
@@ -480,7 +515,7 @@
       if (reduce || e.pointerType !== "mouse") return;
       const r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
       stage.classList.add("is-tilting");
-      tilt.style.setProperty("--ry", (px * 16).toFixed(2) + "deg"); tilt.style.setProperty("--rx", (-py * 12).toFixed(2) + "deg");
+      tilt.style.setProperty("--ry", (px * 7).toFixed(2) + "deg"); tilt.style.setProperty("--rx", (-py * 5).toFixed(2) + "deg");
       tilt.style.setProperty("--sx", (50 - px * 100).toFixed(1) + "%");
     });
     stage.addEventListener("pointerleave", () => { stage.classList.remove("is-tilting"); tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); tilt.style.setProperty("--sx", "100%"); });
