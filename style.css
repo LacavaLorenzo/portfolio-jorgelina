@@ -975,6 +975,16 @@ button.tag { font: inherit; text-decoration: underline; color: #3a5fe0; cursor: 
   .lsys__foot .lsys__name { font-size: 1.8rem; }
 }
 
+.lsys__title { position: absolute; left: 50%; top: 30px; translate: -50% 0; z-index: 3; text-align: center; pointer-events: none; }
+.lsys__title small { display: block; font-family: "Montserrat"; font-size: .62rem; letter-spacing: .34em; text-transform: uppercase; color: var(--gris); }
+.lsys__title b { display: block; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 1.7rem; line-height: 1.1; color: var(--tinta); transition: opacity .35s, transform .35s; }
+.lsys__title b.is-out { opacity: 0; transform: translateY(6px); }
+.lsys__note.is-hex span { font-family: "Montserrat"; font-weight: 500; font-size: .95rem; letter-spacing: .08em; color: var(--tinta); display: inline-flex; align-items: center; gap: .45rem; }
+.lsys__note.is-hex span::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 2px #fff; }
+.lsys__note--tr.is-hex span, .lsys__note--br.is-hex span { flex-direction: row; }
+.lsys__waves { -webkit-mask: linear-gradient(transparent 0 20%, #000 34% 66%, transparent 80%); mask: linear-gradient(transparent 0 20%, #000 34% 66%, transparent 80%); }
+@media (max-width: 700px) { .lsys__title { display: none; } }
+
 /* ---------- Servicios ---------- */
 .services__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
 .service { background: var(--blanco); border-radius: var(--radio); padding: 1.5rem 1.1rem; text-align: center; box-shadow: var(--sombra); transition: transform .3s ease-out, background .3s; }
