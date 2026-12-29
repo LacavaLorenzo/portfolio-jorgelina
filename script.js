@@ -242,11 +242,11 @@
     const tick = t => {
       const dt = last ? Math.min(t - last, 64) / 1000 : 0; last = t;
       if (visible && !drag && !hover && !reduce && t > resumeAt) { x -= speed * dt; wrap(); paint(); }
-      requestAnimationFrame(tick);
+      raf = visible ? requestAnimationFrame(tick) : 0;
     };
+    let raf = 0;
     measure(); addEventListener("resize", measure);
-    new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; measure(); })).observe(m);
-    requestAnimationFrame(tick);
+    new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; measure(); if (visible && !raf) { last = 0; raf = requestAnimationFrame(tick); } })).observe(m);
     m.addEventListener("mouseenter", () => hover = true);
     m.addEventListener("mouseleave", () => hover = false);
     m.addEventListener("dragstart", e => e.preventDefault());
@@ -624,4 +624,10 @@
   new IntersectionObserver((es, o) => es.forEach(e => {
     if (e.isIntersecting) { setTimeout(open, 2500); o.disconnect(); }
   }), { threshold: .6 }).observe(env);
+})();
+
+/* Pausa la portada cuando no se ve */
+(() => {
+  const hero = document.querySelector(".hero");
+  if (hero) new IntersectionObserver(es => hero.classList.toggle("is-off", !es[es.length - 1].isIntersecting)).observe(hero);
 })();
